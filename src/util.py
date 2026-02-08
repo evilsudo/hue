@@ -86,3 +86,7 @@ def get_specified_version(ver: str, pkg: str) -> str | None:
     for i in downloadables:
         if i["url"].find(ver):
             return i["url"]
+
+
+def get_version_range(range: str, pkg: str) -> str | None:
+    """Gets a version of a package based of the range (e.g the package has >= or <= syntax)"""
