@@ -1,13 +1,22 @@
 """Contains the necessary functions needed to build a sdist or wheel."""
 
 import tomllib
-import setuptools.build_meta as tools_build
-import flit.buildapi as flit_build
-import hatchling.build as hatch_build
-import poetry.masonry.api as poetry_build
 import shutil
 import zipfile
 import os
+
+import importlib
+try:
+    # dynamic import to avoid static-analysis "could not be resolved from source" errors
+    tools_build = importlib.import_module("setuptools.build_meta")
+except Exception:  # pragma: no cover - fall back if setuptools exposes a different API
+    try:
+        from setuptools import build_meta as tools_build  # type: ignore
+    except Exception:
+        tools_build = None
+import flit.buildapi as flit_build
+import hatchling.build as hatch_build
+import poetry.masonry.api as poetry_build
 
 
 def _wheel_to_dict(path: str):

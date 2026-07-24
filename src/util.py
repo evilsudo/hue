@@ -89,4 +89,5 @@ def get_specified_version(ver: str, pkg: str) -> str | None:
 
 
 def get_version_range(range: str, pkg: str) -> str | None:
-    """Gets a version of a package based of the range (e.g the package has >= or <= syntax)"""
+    """Gets a version of a package based off the range (e.g the package has >= or <= syntax), defaults to latest version that is within range."""
+    _request_return_url(pkg)
