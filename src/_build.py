@@ -14,9 +14,6 @@ except Exception:  # pragma: no cover - fall back if setuptools exposes a differ
         from setuptools import build_meta as tools_build  # type: ignore
     except Exception:
         tools_build = None
-import flit.buildapi as flit_build
-import hatchling.build as hatch_build
-import poetry.masonry.api as poetry_build
 
 
 def _wheel_to_dict(path: str):
@@ -46,18 +43,12 @@ def type_and_system(path: str) -> list[str]:
         return tup_return
     else:
         toml = tomllib.load(open(f"{path}/pyproject.toml", "rb"))
-        tup_return[1] = toml["requires"][0]
+        tup_return[1] = toml["build-system"]["requires"][0]
         return tup_return
 
 
 def build_pkg(path: str, dest: str, pkg: str, ver: str):
     """Converts a sdist into wheel format if needed, else just unzips the wheel."""
-    system = {
-        "setuptools": tools_build,
-        "flit": flit_build,
-        "hatchling": hatch_build,
-        "poetry": poetry_build,
-    }
     type_and_sys = type_and_system(path)
     if type_and_sys[0] == "whl":
         # just a simple unpack
@@ -71,13 +62,10 @@ def build_pkg(path: str, dest: str, pkg: str, ver: str):
             # moves everything from the sdist to a new directory that conforms to the structure of a wheel
             shutil.rmtree(f"{path}/{pkg}-{ver}")
             # deletes the old sdist we had earlier, which is empty except for non py files/folders
-        for i in system.keys():
-            if i in type_and_sys[0]:
-                system[i].build_wheel(path, dest)
+            system.build_wheel(path, dest)
                 # metadatadirectory for these is blank
                 # not type annotated properly (on vscode) but since all of these build backends conform to pep 517 we're safe here
-            else:
-                raise ValueError(
+            raise ValueError(
                     "build_system is not a recognized build system. Please check your pyproject.toml."
                 )
         build_pkg(path, dest, pkg, ver)
